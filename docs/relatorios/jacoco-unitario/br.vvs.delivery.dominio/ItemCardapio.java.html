@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ItemCardapio.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">delivery</a> &gt; <a href="index.source.html" class="el_package">br.vvs.delivery.dominio</a> &gt; <span class="el_source">ItemCardapio.java</span></div><h1>ItemCardapio.java</h1><pre class="source lang-java linenums">package br.vvs.delivery.dominio;
+
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.Id;
+import java.math.BigDecimal;
+
+// Os getters são necessários para a serialização em JSON; as regras de negócio ficam na própria classe.
+@SuppressWarnings(&quot;PMD.DataClass&quot;)
+@Entity
+public class ItemCardapio {
+
+    @Id
+    @GeneratedValue
+    private Long id;
+    private Long restauranteId;
+    private String nome;
+    private BigDecimal preco;
+
+<span class="nc" id="L20">    protected ItemCardapio() {</span>
+        // exigido pelo JPA
+<span class="nc" id="L22">    }</span>
+
+<span class="fc" id="L24">    public ItemCardapio(Long restauranteId, String nome, BigDecimal preco) {</span>
+<span class="fc" id="L25">        this.restauranteId = restauranteId;</span>
+<span class="fc" id="L26">        this.nome = Validacao.nome(nome, &quot;Nome do item&quot;);</span>
+<span class="fc" id="L27">        this.preco = Validacao.valor(preco, &quot;Preço&quot;);</span>
+<span class="fc bfc" id="L28" title="All 2 branches covered.">        if (this.preco.signum() == 0) {</span>
+<span class="fc" id="L29">            throw ErroNegocio.invalido(&quot;Preço deve ser maior que zero&quot;);</span>
+        }
+<span class="fc" id="L31">    }</span>
+
+    public Long getId() {
+<span class="nc" id="L34">        return id;</span>
+    }
+
+    public Long getRestauranteId() {
+<span class="fc" id="L38">        return restauranteId;</span>
+    }
+
+    public String getNome() {
+<span class="fc" id="L42">        return nome;</span>
+    }
+
+    public BigDecimal getPreco() {
+<span class="fc" id="L46">        return preco;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

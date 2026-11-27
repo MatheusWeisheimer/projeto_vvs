@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>RestauranteResource.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">delivery</a> &gt; <a href="index.source.html" class="el_package">br.vvs.delivery.api</a> &gt; <span class="el_source">RestauranteResource.java</span></div><h1>RestauranteResource.java</h1><pre class="source lang-java linenums">package br.vvs.delivery.api;
+
+import br.vvs.delivery.dominio.ErroNegocio;
+import br.vvs.delivery.dominio.ItemCardapio;
+import br.vvs.delivery.dominio.Restaurante;
+import br.vvs.delivery.servico.RestauranteService;
+import jakarta.ws.rs.GET;
+import jakarta.ws.rs.POST;
+import jakarta.ws.rs.Path;
+import java.math.BigDecimal;
+import java.util.List;
+import org.jboss.resteasy.reactive.RestResponse;
+
+@Path(&quot;/restaurantes&quot;)
+public class RestauranteResource {
+
+    private final RestauranteService servico;
+
+<span class="fc" id="L19">    public RestauranteResource(RestauranteService servico) {</span>
+<span class="fc" id="L20">        this.servico = servico;</span>
+<span class="fc" id="L21">    }</span>
+
+<span class="fc" id="L23">    public record NovoRestaurante(String nome, BigDecimal taxaEntrega) {</span>
+    }
+
+<span class="fc" id="L26">    public record NovoItem(String nome, BigDecimal preco) {</span>
+    }
+
+    @POST
+    public RestResponse&lt;Restaurante&gt; cadastrar(NovoRestaurante dados) {
+<span class="fc bfc" id="L31" title="All 2 branches covered.">        if (dados == null) {</span>
+<span class="fc" id="L32">            throw ErroNegocio.invalido(&quot;Dados do restaurante são obrigatórios&quot;);</span>
+        }
+<span class="fc" id="L34">        return RestResponse.status(RestResponse.Status.CREATED,</span>
+<span class="fc" id="L35">                servico.cadastrar(dados.nome(), dados.taxaEntrega()));</span>
+    }
+
+    @GET
+    public List&lt;Restaurante&gt; listar() {
+<span class="fc" id="L40">        return servico.listar();</span>
+    }
+
+    @GET
+    @Path(&quot;/{id}&quot;)
+    public Restaurante buscar(Long id) {
+<span class="fc" id="L46">        return servico.buscar(id);</span>
+    }
+
+    @POST
+    @Path(&quot;/{id}/itens&quot;)
+    public RestResponse&lt;ItemCardapio&gt; adicionarItem(Long id, NovoItem dados) {
+<span class="fc bfc" id="L52" title="All 2 branches covered.">        if (dados == null) {</span>
+<span class="fc" id="L53">            throw ErroNegocio.invalido(&quot;Dados do item são obrigatórios&quot;);</span>
+        }
+<span class="fc" id="L55">        return RestResponse.status(RestResponse.Status.CREATED,</span>
+<span class="fc" id="L56">                servico.adicionarItem(id, dados.nome(), dados.preco()));</span>
+    }
+
+    @GET
+    @Path(&quot;/{id}/itens&quot;)
+    public List&lt;ItemCardapio&gt; cardapio(Long id) {
+<span class="fc" id="L62">        return servico.cardapio(id);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

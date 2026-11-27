@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Pedido.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">delivery</a> &gt; <a href="index.source.html" class="el_package">br.vvs.delivery.dominio</a> &gt; <span class="el_source">Pedido.java</span></div><h1>Pedido.java</h1><pre class="source lang-java linenums">package br.vvs.delivery.dominio;
+
+import jakarta.persistence.ElementCollection;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.Id;
+import jakarta.persistence.OrderColumn;
+import jakarta.persistence.Table;
+import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+
+// Os getters são necessários para a serialização em JSON; as regras de negócio ficam na própria classe.
+@SuppressWarnings(&quot;PMD.DataClass&quot;)
+@Entity
+@Table(name = &quot;pedido&quot;)
+public class Pedido {
+
+    @Id
+    @GeneratedValue
+    private Long id;
+    private Long restauranteId;
+    private String cliente;
+
+    @ElementCollection(fetch = FetchType.EAGER)
+    @OrderColumn
+    private List&lt;ItemPedido&gt; itens;
+
+    @Enumerated(EnumType.STRING)
+    private Cupom cupom;
+
+    private BigDecimal subtotal;
+    private BigDecimal taxaEntrega;
+    private BigDecimal desconto;
+    private BigDecimal total;
+
+    @Enumerated(EnumType.STRING)
+    private StatusPedido status;
+
+<span class="fc" id="L44">    protected Pedido() {</span>
+        // exigido pelo JPA
+<span class="fc" id="L46">    }</span>
+
+<span class="fc" id="L48">    public Pedido(Restaurante restaurante, String cliente, List&lt;ItemPedido&gt; itens, Cupom cupom) {</span>
+<span class="fc" id="L49">        this.restauranteId = restaurante.getId();</span>
+<span class="fc" id="L50">        this.cliente = Validacao.nome(cliente, &quot;Nome do cliente&quot;);</span>
+<span class="pc bpc" id="L51" title="1 of 4 branches missed.">        if (itens == null || itens.isEmpty()) {</span>
+<span class="fc" id="L52">            throw ErroNegocio.invalido(&quot;O pedido deve ter ao menos um item&quot;);</span>
+        }
+<span class="fc" id="L54">        this.itens = new ArrayList&lt;&gt;(itens);</span>
+<span class="fc" id="L55">        this.cupom = cupom;</span>
+<span class="fc" id="L56">        this.subtotal = itens.stream().map(ItemPedido::subtotal).reduce(BigDecimal.ZERO, BigDecimal::add);</span>
+<span class="fc" id="L57">        this.taxaEntrega = restaurante.getTaxaEntrega();</span>
+<span class="fc bfc" id="L58" title="All 2 branches covered.">        this.desconto = cupom == null</span>
+<span class="fc" id="L59">                ? BigDecimal.ZERO.setScale(2)</span>
+<span class="fc" id="L60">                : cupom.calcularDesconto(subtotal, taxaEntrega);</span>
+<span class="fc" id="L61">        this.total = subtotal.add(taxaEntrega).subtract(desconto);</span>
+<span class="fc" id="L62">        this.status = StatusPedido.CRIADO;</span>
+<span class="fc" id="L63">    }</span>
+
+    public void avancar() {
+<span class="fc" id="L66">        status = status.proximo();</span>
+<span class="fc" id="L67">    }</span>
+
+    public void cancelar() {
+<span class="fc bfc" id="L70" title="All 2 branches covered.">        if (!status.podeCancelar()) {</span>
+<span class="fc" id="L71">            throw ErroNegocio.conflito(&quot;Pedido &quot; + status + &quot; não pode ser cancelado&quot;);</span>
+        }
+<span class="fc" id="L73">        status = StatusPedido.CANCELADO;</span>
+<span class="fc" id="L74">    }</span>
+
+    public Long getId() {
+<span class="fc" id="L77">        return id;</span>
+    }
+
+    public Long getRestauranteId() {
+<span class="fc" id="L81">        return restauranteId;</span>
+    }
+
+    public String getCliente() {
+<span class="fc" id="L85">        return cliente;</span>
+    }
+
+    public List&lt;ItemPedido&gt; getItens() {
+<span class="fc" id="L89">        return Collections.unmodifiableList(itens);</span>
+    }
+
+    public Cupom getCupom() {
+<span class="fc" id="L93">        return cupom;</span>
+    }
+
+    public BigDecimal getSubtotal() {
+<span class="fc" id="L97">        return subtotal;</span>
+    }
+
+    public BigDecimal getTaxaEntrega() {
+<span class="fc" id="L101">        return taxaEntrega;</span>
+    }
+
+    public BigDecimal getDesconto() {
+<span class="fc" id="L105">        return desconto;</span>
+    }
+
+    public BigDecimal getTotal() {
+<span class="fc" id="L109">        return total;</span>
+    }
+
+    public StatusPedido getStatus() {
+<span class="fc" id="L113">        return status;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

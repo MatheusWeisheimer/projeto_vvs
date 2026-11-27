@@ -1,0 +1,27 @@
+GROUP,PACKAGE,CLASS,INSTRUCTION_MISSED,INSTRUCTION_COVERED,BRANCH_MISSED,BRANCH_COVERED,LINE_MISSED,LINE_COVERED,COMPLEXITY_MISSED,COMPLEXITY_COVERED,METHOD_MISSED,METHOD_COVERED
+delivery,br.vvs.delivery.dominio,Pedido,12,112,0,8,5,28,4,14,4,10
+delivery,br.vvs.delivery.dominio,ErroNegocio.Tipo,0,21,0,0,0,1,0,1,0,1
+delivery,br.vvs.delivery.dominio,ErroNegocio,0,28,0,0,0,7,0,5,0,5
+delivery,br.vvs.delivery.dominio,Cupom,0,91,0,10,0,17,0,9,0,4
+delivery,br.vvs.delivery.dominio,ItemCardapio,6,32,0,2,3,10,2,5,2,4
+delivery,br.vvs.delivery.dominio,Cupom.new Cupom() {...},0,16,0,0,0,2,0,2,0,2
+delivery,br.vvs.delivery.dominio,Validacao,0,60,0,14,0,14,0,10,0,3
+delivery,br.vvs.delivery.dominio,Cupom.new Cupom() {...},0,8,0,0,0,2,0,2,0,2
+delivery,br.vvs.delivery.dominio,StatusPedido,0,58,0,8,0,12,0,8,0,3
+delivery,br.vvs.delivery.dominio,Cupom.new Cupom() {...},0,11,0,0,0,2,0,2,0,2
+delivery,br.vvs.delivery.dominio,Restaurante,3,22,0,0,2,7,1,4,1,4
+delivery,br.vvs.delivery.dominio,ItemPedido,9,32,0,4,4,9,3,5,3,3
+delivery,br.vvs.delivery.repositorio,RestauranteRepository,3,0,0,0,1,0,1,0,1,0
+delivery,br.vvs.delivery.repositorio,ItemCardapioRepository,15,0,0,0,2,0,2,0,2,0
+delivery,br.vvs.delivery.repositorio,PedidoRepository,3,0,0,0,1,0,1,0,1,0
+delivery,br.vvs.delivery.servico,PedidoService.Solicitacao,0,9,0,0,0,1,0,1,0,1
+delivery,br.vvs.delivery.servico,PedidoService,0,125,0,10,0,30,0,15,0,10
+delivery,br.vvs.delivery.servico,RestauranteService,0,64,0,0,0,16,0,7,0,7
+delivery,br.vvs.delivery.api,RestauranteResource.NovoRestaurante,9,0,0,0,1,0,1,0,1,0
+delivery,br.vvs.delivery.api,PedidoResource.NovoPedido,15,0,0,0,1,0,1,0,1,0
+delivery,br.vvs.delivery.api,RestauranteResource.NovoItem,9,0,0,0,1,0,1,0,1,0
+delivery,br.vvs.delivery.api,JsonConfig,8,0,0,0,3,0,2,0,2,0
+delivery,br.vvs.delivery.api,ErroNegocioMapper,23,0,3,0,6,0,4,0,2,0
+delivery,br.vvs.delivery.api,RestauranteResource,51,0,4,0,14,0,8,0,6,0
+delivery,br.vvs.delivery.api,ErroNegocioMapper.Erro,6,0,0,0,1,0,1,0,1,0
+delivery,br.vvs.delivery.api,PedidoResource,44,0,2,0,11,0,7,0,6,0

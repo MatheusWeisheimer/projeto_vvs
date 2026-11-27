@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>PedidoService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">delivery</a> &gt; <a href="index.source.html" class="el_package">br.vvs.delivery.servico</a> &gt; <span class="el_source">PedidoService.java</span></div><h1>PedidoService.java</h1><pre class="source lang-java linenums">package br.vvs.delivery.servico;
+
+import br.vvs.delivery.dominio.Cupom;
+import br.vvs.delivery.dominio.ErroNegocio;
+import br.vvs.delivery.dominio.ItemCardapio;
+import br.vvs.delivery.dominio.ItemPedido;
+import br.vvs.delivery.dominio.Pedido;
+import br.vvs.delivery.dominio.Restaurante;
+import br.vvs.delivery.repositorio.ItemCardapioRepository;
+import br.vvs.delivery.repositorio.PedidoRepository;
+import io.quarkus.panache.common.Sort;
+import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.transaction.Transactional;
+import java.util.List;
+
+@ApplicationScoped
+public class PedidoService {
+
+    private final RestauranteService restaurantes;
+    private final ItemCardapioRepository cardapio;
+    private final PedidoRepository pedidos;
+
+    public PedidoService(RestauranteService restaurantes, ItemCardapioRepository cardapio,
+<span class="fc" id="L24">            PedidoRepository pedidos) {</span>
+<span class="fc" id="L25">        this.restaurantes = restaurantes;</span>
+<span class="fc" id="L26">        this.cardapio = cardapio;</span>
+<span class="fc" id="L27">        this.pedidos = pedidos;</span>
+<span class="fc" id="L28">    }</span>
+
+    /** Item solicitado pelo cliente. */
+<span class="fc" id="L31">    public record Solicitacao(Long itemId, int quantidade) {</span>
+    }
+
+    @Transactional
+    public Pedido criar(Long restauranteId, String cliente, List&lt;Solicitacao&gt; solicitacoes, String codigoCupom) {
+<span class="fc bfc" id="L36" title="All 2 branches covered.">        if (restauranteId == null) {</span>
+<span class="fc" id="L37">            throw ErroNegocio.invalido(&quot;Restaurante é obrigatório&quot;);</span>
+        }
+<span class="fc" id="L39">        Restaurante restaurante = restaurantes.buscar(restauranteId);</span>
+<span class="fc bfc" id="L40" title="All 2 branches covered.">        List&lt;ItemPedido&gt; itens = solicitacoes == null</span>
+<span class="fc" id="L41">                ? List.of()</span>
+<span class="fc" id="L42">                : solicitacoes.stream().map(s -&gt; montarItem(restauranteId, s)).toList();</span>
+<span class="fc" id="L43">        Pedido pedido = new Pedido(restaurante, cliente, itens, Cupom.porCodigo(codigoCupom));</span>
+<span class="fc" id="L44">        pedidos.persist(pedido);</span>
+<span class="fc" id="L45">        return pedido;</span>
+    }
+
+    private ItemPedido montarItem(Long restauranteId, Solicitacao solicitacao) {
+<span class="fc bfc" id="L49" title="All 4 branches covered.">        if (solicitacao == null || solicitacao.itemId() == null) {</span>
+<span class="fc" id="L50">            throw ErroNegocio.invalido(&quot;Item do pedido inválido&quot;);</span>
+        }
+<span class="fc" id="L52">        ItemCardapio item = cardapio.findByIdOptional(solicitacao.itemId())</span>
+<span class="fc" id="L53">                .orElseThrow(() -&gt; ErroNegocio.naoEncontrado(&quot;Item do cardápio não encontrado&quot;));</span>
+<span class="fc bfc" id="L54" title="All 2 branches covered.">        if (!item.getRestauranteId().equals(restauranteId)) {</span>
+<span class="fc" id="L55">            throw ErroNegocio.invalido(&quot;Item não pertence ao restaurante do pedido&quot;);</span>
+        }
+<span class="fc" id="L57">        return new ItemPedido(item.getNome(), item.getPreco(), solicitacao.quantidade());</span>
+    }
+
+    public List&lt;Pedido&gt; listar() {
+<span class="fc" id="L61">        return pedidos.listAll(Sort.by(&quot;id&quot;));</span>
+    }
+
+    public Pedido buscar(Long id) {
+<span class="fc" id="L65">        return pedidos.findByIdOptional(id)</span>
+<span class="fc" id="L66">                .orElseThrow(() -&gt; ErroNegocio.naoEncontrado(&quot;Pedido não encontrado&quot;));</span>
+    }
+
+    @Transactional
+    public Pedido avancar(Long id) {
+<span class="fc" id="L71">        Pedido pedido = buscar(id);</span>
+<span class="fc" id="L72">        pedido.avancar();</span>
+<span class="fc" id="L73">        return pedido;</span>
+    }
+
+    @Transactional
+    public Pedido cancelar(Long id) {
+<span class="fc" id="L78">        Pedido pedido = buscar(id);</span>
+<span class="fc" id="L79">        pedido.cancelar();</span>
+<span class="fc" id="L80">        return pedido;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

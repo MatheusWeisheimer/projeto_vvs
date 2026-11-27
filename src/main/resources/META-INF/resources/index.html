@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Delivery de Comida</title>
+    <style>
+        body { font-family: sans-serif; max-width: 40rem; margin: 0 auto; padding: 1rem; }
+        section { margin-bottom: 2rem; }
+        input, select, button { margin: 0 .5rem .5rem 0; padding: .3rem; }
+        #cardapio input { width: 4rem; }
+        #mensagem { position: sticky; top: 0; background: #fff; min-height: 1.5rem; font-weight: bold; }
+    </style>
+</head>
+<body>
+<h1>Delivery de Comida</h1>
+<p id="mensagem" role="status"></p>
+
+<section>
+    <h2>Cadastrar restaurante</h2>
+    <form id="form-restaurante" novalidate>
+        <label>Nome <input name="nome"></label>
+        <label>Taxa de entrega <input name="taxaEntrega" type="number" step="0.01"></label>
+        <button>Cadastrar restaurante</button>
+    </form>
+</section>
+
+<section>
+    <h2>Restaurante</h2>
+    <label>Selecionado <select id="restaurante"></select></label>
+    <form id="form-item" novalidate>
+        <label>Item <input name="nome"></label>
+        <label>Preço <input name="preco" type="number" step="0.01"></label>
+        <button>Adicionar item</button>
+    </form>
+</section>
+
+<section>
+    <h2>Fazer pedido</h2>
+    <form id="form-pedido" novalidate>
+        <ul id="cardapio"></ul>
+        <label>Seu nome <input name="cliente"></label>
+        <label>Cupom <input name="cupom"></label>
+        <button>Fazer pedido</button>
+    </form>
+</section>
+
+<section>
+    <h2>Pedidos</h2>
+    <ul id="pedidos"></ul>
+</section>
+
+<script>
+    const $ = (seletor) => document.querySelector(seletor);
+    const reais = (valor) => 'R$ ' + Number(valor).toFixed(2).replace('.', ',');
+    const numero = (texto) => texto === '' ? null : Number(texto);
+
+    // Todo texto vindo do usuário é inserido com textContent, nunca como HTML.
+    function elemento(tag, texto) {
+        const e = document.createElement(tag);
+        e.textContent = texto;
+        return e;
+    }
+
+    function avisar(texto) {
+        $('#mensagem').textContent = texto;
+    }
+
+    async function api(caminho, corpo, metodo = corpo ? 'POST' : 'GET') {
+        const resposta = await fetch(caminho, {
+            method: metodo,
+            headers: corpo ? { 'Content-Type': 'application/json' } : {},
+            body: corpo ? JSON.stringify(corpo) : undefined
+        });
+        const dados = await resposta.json().catch(() => null);
+        if (!resposta.ok) {
+            throw new Error(dados?.mensagem ?? 'Erro ' + resposta.status);
+        }
+        return dados;
+    }
+
+    // Executa uma ação do usuário e mostra o resultado ou o erro.
+    async function executar(acao) {
+        avisar('');
+        try {
+            avisar(await acao());
+        } catch (erro) {
+            avisar(erro.message);
+        }
+    }
+
+    async function carregarRestaurantes(selecionado) {
+        const lista = await api('/restaurantes');
+        const select = $('#restaurante');
+        const atual = selecionado ?? select.value;
+        select.replaceChildren(...lista.map((r) =>
+            new Option(`${r.nome} (entrega ${reais(r.taxaEntrega)})`, r.id)));
+        if (atual) {
+            select.value = atual;
+        }
+        await carregarCardapio();
+    }
+
+    async function carregarCardapio() {
+        const id = $('#restaurante').value;
+        const itens = id ? await api(`/restaurantes/${id}/itens`) : [];
+        $('#cardapio').replaceChildren(...itens.map((item) => {
+            const rotulo = elemento('label', `${item.nome} - ${reais(item.preco)} `);
+            const campo = document.createElement('input');
+            Object.assign(campo, { type: 'number', min: 0, max: 99, defaultValue: '0' });
+            campo.dataset.item = item.id;
+            rotulo.append(campo);
+            const li = document.createElement('li');
+            li.append(rotulo);
+            return li;
+        }));
+    }
+
+    async function carregarPedidos() {
+        const pedidos = await api('/pedidos');
+        $('#pedidos').replaceChildren(...pedidos.map((p) => {
+            const li = document.createElement('li');
+            li.dataset.cliente = p.cliente;
+            li.append(elemento('p', `Pedido ${p.id} de ${p.cliente}: ` +
+                p.itens.map((i) => `${i.quantidade}x ${i.nome}`).join(', ')));
+            li.append(elemento('p', `Subtotal ${reais(p.subtotal)} | Entrega ${reais(p.taxaEntrega)} | ` +
+                `Desconto ${reais(p.desconto)} | Total ${reais(p.total)}`));
+            li.append(elemento('strong', p.status));
+            for (const [rotulo, acao] of [['Avançar', 'avancar'], ['Cancelar', 'cancelar']]) {
+                const botao = elemento('button', rotulo);
+                botao.onclick = () => executar(async () => {
+                    const atualizado = await api(`/pedidos/${p.id}/${acao}`, null, 'POST');
+                    await carregarPedidos();
+                    return `Pedido ${p.id}: ${atualizado.status}`;
+                });
+                li.append(' ', botao);
+            }
+            return li;
+        }));
+    }
+
+    function aoEnviar(seletor, acao) {
+        $(seletor).addEventListener('submit', (evento) => {
+            evento.preventDefault();
+            executar(() => acao(evento.target, Object.fromEntries(new FormData(evento.target))));
+        });
+    }
+
+    aoEnviar('#form-restaurante', async (form, dados) => {
+        const criado = await api('/restaurantes',
+            { nome: dados.nome, taxaEntrega: numero(dados.taxaEntrega) });
+        form.reset();
+        await carregarRestaurantes(criado.id);
+        return 'Restaurante cadastrado';
+    });
+
+    aoEnviar('#form-item', async (form, dados) => {
+        const id = $('#restaurante').value;
+        if (!id) {
+            throw new Error('Cadastre um restaurante primeiro');
+        }
+        await api(`/restaurantes/${id}/itens`, { nome: dados.nome, preco: numero(dados.preco) });
+        form.reset();
+        await carregarCardapio();
+        return 'Item adicionado';
+    });
+
+    aoEnviar('#form-pedido', async (form, dados) => {
+        const itens = [...document.querySelectorAll('#cardapio input')]
+            .filter((campo) => Number(campo.value) !== 0)
+            .map((campo) => ({ itemId: Number(campo.dataset.item), quantidade: Number(campo.value) }));
+        const pedido = await api('/pedidos', {
+            restauranteId: numero($('#restaurante').value),
+            cliente: dados.cliente,
+            itens,
+            cupom: dados.cupom
+        });
+        form.reset();
+        await carregarPedidos();
+        return `Pedido ${pedido.id} criado`;
+    });
+
+    $('#restaurante').addEventListener('change', () => executar(async () => {
+        await carregarCardapio();
+        return '';
+    }));
+
+    executar(async () => {
+        await carregarRestaurantes();
+        await carregarPedidos();
+        return '';
+    });
+</script>
+</body>
+</html>

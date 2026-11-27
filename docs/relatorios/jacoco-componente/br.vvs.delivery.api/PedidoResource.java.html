@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>PedidoResource.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">delivery</a> &gt; <a href="index.source.html" class="el_package">br.vvs.delivery.api</a> &gt; <span class="el_source">PedidoResource.java</span></div><h1>PedidoResource.java</h1><pre class="source lang-java linenums">package br.vvs.delivery.api;
+
+import br.vvs.delivery.dominio.ErroNegocio;
+import br.vvs.delivery.dominio.Pedido;
+import br.vvs.delivery.servico.PedidoService;
+import jakarta.ws.rs.GET;
+import jakarta.ws.rs.POST;
+import jakarta.ws.rs.Path;
+import java.util.List;
+import org.jboss.resteasy.reactive.RestResponse;
+
+@Path(&quot;/pedidos&quot;)
+public class PedidoResource {
+
+    private final PedidoService servico;
+
+<span class="fc" id="L17">    public PedidoResource(PedidoService servico) {</span>
+<span class="fc" id="L18">        this.servico = servico;</span>
+<span class="fc" id="L19">    }</span>
+
+<span class="fc" id="L21">    public record NovoPedido(Long restauranteId, String cliente,</span>
+            List&lt;PedidoService.Solicitacao&gt; itens, String cupom) {
+    }
+
+    @POST
+    public RestResponse&lt;Pedido&gt; criar(NovoPedido dados) {
+<span class="fc bfc" id="L27" title="All 2 branches covered.">        if (dados == null) {</span>
+<span class="fc" id="L28">            throw ErroNegocio.invalido(&quot;Dados do pedido são obrigatórios&quot;);</span>
+        }
+<span class="fc" id="L30">        return RestResponse.status(RestResponse.Status.CREATED,</span>
+<span class="fc" id="L31">                servico.criar(dados.restauranteId(), dados.cliente(), dados.itens(), dados.cupom()));</span>
+    }
+
+    @GET
+    public List&lt;Pedido&gt; listar() {
+<span class="fc" id="L36">        return servico.listar();</span>
+    }
+
+    @GET
+    @Path(&quot;/{id}&quot;)
+    public Pedido buscar(Long id) {
+<span class="fc" id="L42">        return servico.buscar(id);</span>
+    }
+
+    @POST
+    @Path(&quot;/{id}/avancar&quot;)
+    public Pedido avancar(Long id) {
+<span class="fc" id="L48">        return servico.avancar(id);</span>
+    }
+
+    @POST
+    @Path(&quot;/{id}/cancelar&quot;)
+    public Pedido cancelar(Long id) {
+<span class="fc" id="L54">        return servico.cancelar(id);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

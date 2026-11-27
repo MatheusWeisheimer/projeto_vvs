@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>RestauranteService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">delivery</a> &gt; <a href="index.source.html" class="el_package">br.vvs.delivery.servico</a> &gt; <span class="el_source">RestauranteService.java</span></div><h1>RestauranteService.java</h1><pre class="source lang-java linenums">package br.vvs.delivery.servico;
+
+import br.vvs.delivery.dominio.ErroNegocio;
+import br.vvs.delivery.dominio.ItemCardapio;
+import br.vvs.delivery.dominio.Restaurante;
+import br.vvs.delivery.repositorio.ItemCardapioRepository;
+import br.vvs.delivery.repositorio.RestauranteRepository;
+import io.quarkus.panache.common.Sort;
+import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.transaction.Transactional;
+import java.math.BigDecimal;
+import java.util.List;
+
+@ApplicationScoped
+public class RestauranteService {
+
+    private final RestauranteRepository restaurantes;
+    private final ItemCardapioRepository itens;
+
+<span class="fc" id="L20">    public RestauranteService(RestauranteRepository restaurantes, ItemCardapioRepository itens) {</span>
+<span class="fc" id="L21">        this.restaurantes = restaurantes;</span>
+<span class="fc" id="L22">        this.itens = itens;</span>
+<span class="fc" id="L23">    }</span>
+
+    @Transactional
+    public Restaurante cadastrar(String nome, BigDecimal taxaEntrega) {
+<span class="fc" id="L27">        Restaurante restaurante = new Restaurante(nome, taxaEntrega);</span>
+<span class="fc" id="L28">        restaurantes.persist(restaurante);</span>
+<span class="fc" id="L29">        return restaurante;</span>
+    }
+
+    public List&lt;Restaurante&gt; listar() {
+<span class="fc" id="L33">        return restaurantes.listAll(Sort.by(&quot;id&quot;));</span>
+    }
+
+    public Restaurante buscar(Long id) {
+<span class="fc" id="L37">        return restaurantes.findByIdOptional(id)</span>
+<span class="fc" id="L38">                .orElseThrow(() -&gt; ErroNegocio.naoEncontrado(&quot;Restaurante não encontrado&quot;));</span>
+    }
+
+    @Transactional
+    public ItemCardapio adicionarItem(Long restauranteId, String nome, BigDecimal preco) {
+<span class="fc" id="L43">        buscar(restauranteId);</span>
+<span class="fc" id="L44">        ItemCardapio item = new ItemCardapio(restauranteId, nome, preco);</span>
+<span class="fc" id="L45">        itens.persist(item);</span>
+<span class="fc" id="L46">        return item;</span>
+    }
+
+    public List&lt;ItemCardapio&gt; cardapio(Long restauranteId) {
+<span class="fc" id="L50">        buscar(restauranteId);</span>
+<span class="fc" id="L51">        return itens.doRestaurante(restauranteId);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

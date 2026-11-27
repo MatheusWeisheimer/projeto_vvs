@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Validacao.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">delivery</a> &gt; <a href="index.source.html" class="el_package">br.vvs.delivery.dominio</a> &gt; <span class="el_source">Validacao.java</span></div><h1>Validacao.java</h1><pre class="source lang-java linenums">package br.vvs.delivery.dominio;
+
+import java.math.BigDecimal;
+
+/** Validações de entrada compartilhadas pelas entidades. */
+public final class Validacao {
+
+    public static final int TAMANHO_MAXIMO_NOME = 100;
+<span class="fc" id="L9">    public static final BigDecimal VALOR_MAXIMO = new BigDecimal(&quot;10000.00&quot;);</span>
+    private static final int CASAS_DECIMAIS = 2;
+
+    private Validacao() {
+    }
+
+    public static String nome(String valor, String campo) {
+<span class="fc bfc" id="L16" title="All 4 branches covered.">        if (valor == null || valor.isBlank()) {</span>
+<span class="fc" id="L17">            throw ErroNegocio.invalido(campo + &quot; é obrigatório&quot;);</span>
+        }
+<span class="fc" id="L19">        String limpo = valor.strip();</span>
+<span class="pc bpc" id="L20" title="1 of 2 branches missed.">        if (limpo.length() &gt; TAMANHO_MAXIMO_NOME) {</span>
+<span class="nc" id="L21">            throw ErroNegocio.invalido(campo + &quot; deve ter no máximo &quot; + TAMANHO_MAXIMO_NOME + &quot; caracteres&quot;);</span>
+        }
+<span class="fc" id="L23">        return limpo;</span>
+    }
+
+    /** Valor monetário entre zero e {@link #VALOR_MAXIMO}, com até duas casas decimais. */
+    public static BigDecimal valor(BigDecimal valor, String campo) {
+<span class="fc bfc" id="L28" title="All 2 branches covered.">        if (valor == null) {</span>
+<span class="fc" id="L29">            throw ErroNegocio.invalido(campo + &quot; é obrigatório&quot;);</span>
+        }
+<span class="fc bfc" id="L31" title="All 4 branches covered.">        if (valor.signum() &lt; 0 || valor.compareTo(VALOR_MAXIMO) &gt; 0) {</span>
+<span class="fc" id="L32">            throw ErroNegocio.invalido(campo + &quot; deve estar entre 0 e &quot; + VALOR_MAXIMO);</span>
+        }
+<span class="fc bfc" id="L34" title="All 2 branches covered.">        if (valor.stripTrailingZeros().scale() &gt; CASAS_DECIMAIS) {</span>
+<span class="fc" id="L35">            throw ErroNegocio.invalido(campo + &quot; deve ter no máximo duas casas decimais&quot;);</span>
+        }
+<span class="fc" id="L37">        return valor.setScale(CASAS_DECIMAIS);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>
